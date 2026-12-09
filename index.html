@@ -1,0 +1,950 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Misi Matriks</title>
+<meta name="claude:search" content="Game edukasi matematika berbahasa Indonesia untuk siswa SMA kelas XI tentang matriks. Pemain membaca tujuan dan materi, mengerjakan kuis 10 soal pilihan ganda, lalu mengisi refleksi sambil mengumpulkan poin, bintang, level, dan pencapaian. Tampilan biru dan ungu bertema teknologi, mirip aplikasi belajar bergaya game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito+Sans:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap">
+<style>
+/* Layout: sticky app bar, gradient hero with a glowing 3x3 matrix, mission map, content cards; tab bar fixed at the bottom on phones */
+:root{
+  --bg:#f4f5ff; --surface:#ffffff; --surface-2:#ecefff; --fg:#14173d; --muted:#545a86; --line:#d9ddfa;
+  --blue:#2f5bff; --violet:#7a3cff; --accent:#4a3fe8;
+  --ok:#0b7a4b; --ok-bg:#ddf6ea; --bad:#b42318; --bad-bg:#fde8e6;
+  --gold:#f2a900; --star-off:#cdd1f5; --hl:rgba(122,60,255,.16);
+  --shadow:0 12px 30px -14px rgba(48,52,160,.35);
+  --hero-1:#1f43e0; --hero-2:#5b36ea; --hero-3:#7d3dff; --head-bg:#ffffff;
+  --display:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0f2e; --surface:#161a46; --surface-2:#1f2458; --fg:#eceeff; --muted:#a9aedb; --line:#2c326f; --accent:#9bacff;
+  --ok:#6be3a8; --ok-bg:#11382a; --bad:#ff9f96; --bad-bg:#461a1c; --gold:#ffc83d; --star-off:#3a4090; --hl:rgba(155,172,255,.25);
+  --shadow:0 12px 30px -14px rgba(0,0,0,.7); --hero-1:#1a2fa6; --hero-2:#4a2bc4; --hero-3:#6a30e0; --head-bg:#121540; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0f2e; --surface:#161a46; --surface-2:#1f2458; --fg:#eceeff; --muted:#a9aedb; --line:#2c326f; --accent:#9bacff;
+  --ok:#6be3a8; --ok-bg:#11382a; --bad:#ff9f96; --bad-bg:#461a1c; --gold:#ffc83d; --star-off:#3a4090; --hl:rgba(155,172,255,.25);
+  --shadow:0 12px 30px -14px rgba(0,0,0,.7); --hero-1:#1a2fa6; --hero-2:#4a2bc4; --hero-3:#6a30e0; --head-bg:#121540; color-scheme:dark}
+
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:1rem;line-height:1.65;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head-bg);z-index:30}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(1.55rem,4.2vw,2.15rem);font-weight:800}
+h3{font-size:clamp(1.2rem,3vw,1.5rem);font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+sub,sup{line-height:0}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.section{padding-block:clamp(26px,5vw,52px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.ic{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.fill{fill:currentColor;stroke:none}
+.ic.sm{width:1em;height:1em}
+
+/* App bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--head-bg);border-bottom:1px solid var(--line)}
+.topin{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;font-family:var(--display);font-weight:800;font-size:1.05rem;color:var(--fg);white-space:nowrap}
+.hud{display:flex;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:0;background:var(--surface-2);font-weight:800;font-size:.88rem;font-variant-numeric:tabular-nums;color:var(--fg)}
+.chip .ic{color:var(--accent)}
+.chip .ic.fill{color:var(--gold)}
+button.chip:hover{filter:brightness(.97)}
+.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.18)}}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--head-bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;color:var(--muted);font-size:.72rem;font-weight:800;border-radius:12px;transition:background .2s,color .2s}
+.tab .ic{width:22px;height:22px}
+.tab[aria-current="page"]{color:var(--accent);background:var(--surface-2)}
+@media (min-width:860px){
+  body{padding-bottom:40px}
+  .tabs{position:static;border:0;padding:0;display:flex;gap:4px;background:none}
+  .tab{flex-direction:row;gap:8px;font-size:.92rem;padding:9px 14px}
+  .tab .ic{width:20px;height:20px}
+  .toasts{bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+}
+@media (max-width:480px){.brand span{display:none}.chip{padding:6px 8px}}
+
+/* Views */
+.view.enter{animation:enter .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 22px;min-height:48px;border-radius:14px;border:0;font-weight:800;font-size:1rem;background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;box-shadow:0 12px 24px -12px rgba(79,60,240,.8);transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:none}
+.btn.ghost{background:var(--surface);color:var(--fg);border:1.5px solid var(--line);box-shadow:none}
+.btn.light{background:#fff;color:#2a2ec2;box-shadow:0 14px 26px -14px rgba(0,0,0,.6)}
+.btn.glass{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);box-shadow:none}
+.btn[disabled]{opacity:.55;cursor:default;transform:none}
+.linkbtn{background:none;border:0;padding:4px 2px;color:var(--accent);text-decoration:underline;font-weight:700}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,var(--hero-1),var(--hero-2) 58%,var(--hero-3))}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 90%);mask-image:linear-gradient(180deg,#000,transparent 90%)}
+.hero-in{position:relative;display:grid;gap:28px;align-items:center;padding-block:clamp(28px,6vw,68px)}
+@media (min-width:860px){.hero-in{grid-template-columns:1.15fr .85fr}}
+.hero-copy{display:flex;flex-direction:column;gap:16px;min-width:0}
+.eyebrow-h{font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.hero h1{font-size:clamp(2.6rem,9vw,5rem);font-weight:800;letter-spacing:-.03em;line-height:1}
+.hero .sub{font-family:var(--display);font-weight:700;font-size:clamp(1.1rem,3.2vw,1.6rem);color:#e6e9ff}
+.hero .lead{max-width:46ch;color:rgba(255,255,255,.9)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.pcard{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;max-width:460px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.prow{display:flex;align-items:center;gap:12px}
+.lvbadge{font:800 .95rem var(--mono);background:#fff;color:#2a2ec2;border-radius:12px;padding:8px 10px}
+.pname{font-family:var(--display);font-weight:700}
+.psub{font-size:.86rem;color:rgba(255,255,255,.85)}
+.pbar{height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9fd0ff,#fff);transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.pstats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;color:rgba(255,255,255,.88)}
+.pstats b{color:#fff;font-variant-numeric:tabular-nums}
+
+.core{position:relative;display:grid;place-items:center;min-height:280px;min-width:0}
+.mx3{position:relative;display:grid;grid-template-columns:repeat(3,auto);gap:10px;padding:14px 24px}
+.mx3::before,.mx3::after{content:"";position:absolute;top:0;bottom:0;width:18px;border:3px solid #fff}
+.mx3::before{left:0;border-right:0;border-radius:14px 0 0 14px}
+.mx3::after{right:0;border-left:0;border-radius:0 14px 14px 0}
+.mx3 .c{width:clamp(54px,15vw,74px);aspect-ratio:1;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.13);font:700 clamp(1rem,3.6vw,1.45rem) var(--mono);animation:glow 3.6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes glow{0%,100%{background:rgba(255,255,255,.13);transform:none}40%{background:rgba(255,255,255,.36);transform:scale(1.07)}}
+.sym{position:absolute;left:var(--x);top:var(--y);font:700 1rem var(--mono);color:rgba(255,255,255,.8);padding:5px 10px;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(255,255,255,.08);animation:float 6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes float{50%{transform:translateY(-10px)}}
+
+/* Home blocks */
+.ph{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.ph p{color:var(--muted);max-width:60ch}
+.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.mission{display:flex;flex-direction:column;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);transition:transform .2s ease,border-color .2s;min-width:0}
+.mission:hover{transform:translateY(-4px);border-color:var(--accent)}
+.tile{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;display:grid;place-items:center;flex:none;font:700 1rem var(--mono)}
+.tile.off{background:var(--surface-2);color:var(--muted)}
+.mtext{display:flex;flex-direction:column;gap:4px;flex:1}
+.mlabel{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.mtitle{font-family:var(--display);font-size:1.1rem}
+.mdesc{color:var(--muted);font-size:.94rem}
+.mfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stat{font-size:.82rem;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--surface-2)}
+.stat.done{background:var(--ok-bg);color:var(--ok)}
+.stars{display:inline-flex;gap:2px}
+.st{color:var(--gold);width:1.1em;height:1.1em}
+.st.off{color:var(--star-off)}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.badge{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.badge .tile{width:40px;height:40px;border-radius:12px}
+.badge b{display:block;font-family:var(--display);font-size:.98rem}
+.badge span.d{display:block;color:var(--muted);font-size:.88rem}
+.badge .s{display:inline-block;margin-top:4px;font-size:.76rem;font-weight:800;color:var(--muted)}
+.badge.on .s{color:var(--ok)}
+.foot{margin-top:28px;color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#ach{scroll-margin-top:90px}
+
+/* Content cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3.4vw,30px);box-shadow:var(--shadow);min-width:0}
+.goals{display:grid;gap:12px;grid-template-columns:1fr}
+.goal{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.goal p{font-weight:600}
+.two{display:grid;gap:24px;align-items:start}
+@media (min-width:900px){.two{grid-template-columns:1.1fr .9fr}}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:420px}
+.mp{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font:600 .9rem var(--mono);color:var(--muted);background:var(--surface-2)}
+.mp.path{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;font-weight:800;animation:pop .5s both;animation-delay:calc(var(--k)*.12s)}
+.mp.flag{background:var(--gold);color:#3a2a00;animation:pop .5s both;animation-delay:.95s}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.cap{color:var(--muted);font-size:.9rem}
+.startrow{display:flex;justify-content:center;margin-top:26px}
+
+/* Materi */
+.progress{display:flex;align-items:center;gap:12px;margin-bottom:14px;color:var(--muted);font-weight:700;font-size:.9rem}
+.progress .pbar{flex:1;background:var(--surface-2);height:10px}
+.progress .pbar i{background:linear-gradient(90deg,var(--blue),var(--violet))}
+.topics{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;margin-bottom:10px;scrollbar-width:thin}
+.chip2{flex:none;scroll-snap-align:center;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:800;font-size:.88rem;color:var(--fg);white-space:nowrap}
+.chip2.done{border-color:var(--ok);color:var(--ok)}
+.chip2.on{background:linear-gradient(135deg,var(--blue),var(--violet));border-color:transparent;color:#fff}
+.tb{display:flex;flex-direction:column;gap:16px}
+.tb > *{margin:0}
+.tb.enter{animation:enter .4s ease both}
+.tb ul{padding-left:1.2rem;display:flex;flex-direction:column;gap:6px}
+.formula{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;overflow-x:auto}
+.example{border:1.5px dashed var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.note{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.tag{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.steps{list-style:none;padding:0!important;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+.steps > li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;min-width:0}
+.steps > li::before{content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 .85rem var(--mono);background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff}
+.steps > li > div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.type{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--surface);min-width:0}
+.type h4{font-size:1rem}
+.type p{color:var(--muted);font-size:.93rem}
+.type .eq{min-height:64px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--mono);font-weight:600;font-size:1.02rem}
+.mx{position:relative;display:inline-grid;grid-template-columns:repeat(var(--c),auto);gap:6px 16px;padding:6px 18px;font-family:var(--mono);font-weight:600;font-size:1.02rem;line-height:1.3;vertical-align:middle}
+.mx::before,.mx::after{content:"";position:absolute;top:0;bottom:0;width:8px;border:2px solid currentColor}
+.mx::before{left:0;border-right:0;border-radius:8px 0 0 8px}
+.mx::after{right:0;border-left:0;border-radius:0 8px 8px 0}
+.mx > *{text-align:center;min-width:1.5ch;border-radius:7px;padding:0 3px}
+.mx > .hl,.mx > .on{background:var(--hl)}
+.cellbtn{border:1.5px dashed var(--line);background:var(--surface);color:inherit;font:inherit;padding:2px 10px!important;transition:background .15s}
+.cellbtn:hover{background:var(--hl)}
+.cellbtn.on{border-style:solid;border-color:var(--accent)}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.25;margin-inline:.2rem}
+.frac > span:first-child{border-bottom:2px solid currentColor;padding:0 .3rem}
+.out{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-family:var(--mono);font-size:.95rem}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.picks .cellbtn{padding:6px 14px!important;border-radius:10px}
+.labgrid{display:grid;grid-template-columns:repeat(2,minmax(0,110px));gap:10px}
+.labgrid label{display:flex;flex-direction:column;gap:4px;font:700 .82rem var(--mono);color:var(--muted)}
+input[type=number],textarea{width:100%;font:inherit;color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+input[type=number]{font-family:var(--mono);font-weight:700}
+textarea{resize:vertical;min-height:84px;line-height:1.5}
+.bad-t{color:var(--bad);font-weight:800}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:18px}
+.ctrls .mid{flex:1 1 220px;display:flex;justify-content:center}
+@media (max-width:640px){.ctrls .btn{flex:1 1 100%}.ctrls .mid{order:-1;flex:1 1 100%}.ctrls .mid .btn{width:100%}}
+
+/* Kuis */
+.qwrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.qinfo{display:flex;justify-content:space-between;gap:10px;font-weight:800;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.segs{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.segs i{height:10px;border-radius:99px;background:var(--surface-2)}
+.segs i.ok{background:var(--ok)}
+.segs i.bad{background:var(--bad)}
+.segs i.cur{background:linear-gradient(90deg,var(--blue),var(--violet))}
+.qtext{font-family:var(--display);font-weight:700;font-size:clamp(1.05rem,2.8vw,1.3rem);line-height:1.45}
+.qq{display:flex;flex-direction:column;gap:14px}
+.opts{display:grid;gap:10px}
+@media (min-width:640px){.opts{grid-template-columns:1fr 1fr}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);min-height:60px;transition:transform .15s,border-color .15s,background .2s;min-width:0}
+.opt:hover:not([disabled]){transform:translateY(-2px);border-color:var(--accent)}
+.opt .l{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:800 .95rem var(--mono);background:var(--surface-2)}
+.opt .t{min-width:0;flex:1;overflow-x:auto;font-weight:600}
+.opt .m{flex:none;font-weight:800;font-size:.8rem}
+.opt[disabled]{cursor:default;color:var(--fg)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.right .l{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);animation:shake .35s}
+.opt.wrong .l{background:var(--bad);color:#fff}
+.opt.right .m{color:var(--ok)}
+.opt.wrong .m{color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;animation:enter .35s both}
+.fb.ok{background:var(--ok-bg);color:var(--fg)}
+.fb.bad{background:var(--bad-bg);color:var(--fg)}
+.fbh{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem}
+.fb.ok .fbh{color:var(--ok)}
+.fb.bad .fbh{color:var(--bad)}
+.fbh .pts{margin-left:auto;font:800 .85rem var(--mono)}
+.qnav{display:flex;justify-content:flex-end}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fact{background:var(--surface-2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.fact b{font:800 1.3rem var(--display)}
+.fact span{color:var(--muted);font-size:.88rem}
+.center{text-align:center;align-items:center}
+.ring{position:relative;width:170px;height:170px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .tr{stroke:var(--surface-2)}
+.ring .pg{stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font:800 2.6rem var(--display)}
+.ring .num small{display:block;font:700 .8rem var(--body);color:var(--muted);text-align:center;margin-top:-6px}
+.bigstars .st{width:2.2rem;height:2.2rem}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+/* Refleksi */
+.rform{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.q{display:flex;flex-direction:column;gap:10px;border:0;padding:0;margin:0;min-width:0}
+.q > label,.q > legend{font-family:var(--display);font-weight:700;font-size:1.05rem;line-height:1.4;padding:0}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice span{display:inline-block;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:.92rem;cursor:pointer;transition:background .15s}
+.choice input:checked + span{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border-color:transparent}
+.choice input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.err{background:var(--bad-bg);color:var(--bad);font-weight:800;border-radius:12px;padding:10px 14px}
+.thanks{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.okc{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;display:grid;place-items:center;animation:pop .6s both}
+.okc .ic{width:34px;height:34px;stroke-width:3}
+.thanks-msg{font-family:var(--display);font-weight:700;font-size:clamp(1.2rem,3.4vw,1.6rem);line-height:1.35}
+.sumbox{font-family:var(--mono);font-size:.82rem;min-height:190px}
+
+.toasts{position:fixed;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;background:#1d2060;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 16px;font-weight:700;box-shadow:var(--shadow);max-width:min(92vw,440px);animation:enter .35s both}
+.toast .ic{color:#ffd35a}
+.toast.out{opacity:0;transform:translateY(10px);transition:all .3s}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 6l3 3"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4"/><path d="M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 13v4"/><path d="M8 21h8"/><path d="M10 17h4"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4 2.5 4H5"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap topin">
+    <button class="brand" data-go="beranda" aria-label="Misi Matriks, ke beranda">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f5bff"/><stop offset="1" stop-color="#7a3cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M12 8H9v16h3M20 8h3v16h-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="13" r="1.6" fill="#fff"/><circle cx="18.5" cy="13" r="1.6" fill="#fff"/><circle cx="14" cy="19" r="1.6" fill="#fff"/><circle cx="18.5" cy="19" r="1.6" fill="#fff"/></svg>
+      <span>Misi Matriks</span>
+    </button>
+    <nav class="tabs" aria-label="Menu utama">
+      <button class="tab" data-go="beranda" data-tab="beranda"><svg class="ic"><use href="#i-home"/></svg>Beranda</button>
+      <button class="tab" data-go="tujuan" data-tab="tujuan"><svg class="ic"><use href="#i-target"/></svg>Tujuan</button>
+      <button class="tab" data-go="materi" data-tab="materi"><svg class="ic"><use href="#i-book"/></svg>Materi</button>
+      <button class="tab" data-go="latihan" data-tab="latihan"><svg class="ic"><use href="#i-bolt"/></svg>Latihan</button>
+      <button class="tab" data-go="refleksi" data-tab="refleksi"><svg class="ic"><use href="#i-pen"/></svg>Refleksi</button>
+    </nav>
+    <div class="hud" aria-label="Status permainan">
+      <span class="chip" title="Poin"><svg class="ic sm"><use href="#i-coin"/></svg><b id="h-pts">0</b></span>
+      <span class="chip" title="Bintang"><svg class="ic sm fill"><use href="#i-star"/></svg><b id="h-st">0</b></span>
+      <span class="chip" title="Level"><b id="h-lv">Lv 1</b></span>
+      <button class="chip" id="h-achbtn" title="Pencapaian"><svg class="ic sm"><use href="#i-trophy"/></svg><b id="h-ach">0</b></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- BERANDA -->
+  <section id="v-beranda" class="view">
+    <div class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow-h">Petualangan belajar untuk kelas XI</p>
+          <h1>MISI MATRIKS</h1>
+          <p class="sub">Petualangan Menaklukkan Dunia Angka</p>
+          <p class="lead">Jelajahi dunia baris dan kolom, kumpulkan poin dan bintang, lalu raih gelar Master Matriks. Tanpa login, langsung main.</p>
+          <div class="cta">
+            <button class="btn light" data-go="tujuan">Mulai Misi <svg class="ic"><use href="#i-arrow"/></svg></button>
+            <button class="btn glass" id="to-ach"><svg class="ic"><use href="#i-trophy"/></svg> Lihat Pencapaian</button>
+          </div>
+          <div class="pcard" aria-label="Kartu petualang">
+            <div class="prow"><span class="lvbadge" id="pc-lv">Lv 1</span><div><div class="pname" id="pc-name">Penjelajah Angka</div><div class="psub" id="pc-sub"></div></div></div>
+            <div class="pbar"><i id="pc-bar"></i></div>
+            <div class="pstats"><span>Poin <b id="pc-pts">0</b></span><span>Bintang <b id="pc-st">0/6</b></span><span>Pencapaian <b id="pc-ach">0/8</b></span></div>
+          </div>
+        </div>
+        <div class="core" aria-hidden="true">
+          <div class="mx3" id="core"></div>
+          <span class="sym" style="--x:2%;--y:6%;--d:0s">det</span>
+          <span class="sym" style="--x:70%;--y:2%;--d:1s">Aᵀ</span>
+          <span class="sym" style="--x:78%;--y:78%;--d:2s">A⁻¹</span>
+          <span class="sym" style="--x:4%;--y:80%;--d:3s">×</span>
+          <span class="sym" style="--x:84%;--y:40%;--d:.5s">+</span>
+          <span class="sym" style="--x:0%;--y:42%;--d:1.6s">I</span>
+        </div>
+      </div>
+    </div>
+    <div class="wrap section">
+      <div class="ph"><span class="eyebrow">Peta misi</span><h2>Empat misi menuju Master Matriks</h2><p>Selesaikan misi satu per satu atau loncat ke bagian yang kamu butuhkan. Setiap misi memberi poin dan bintang.</p></div>
+      <div id="missions" class="missions"></div>
+    </div>
+    <div class="wrap section" id="ach">
+      <div class="ph"><span class="eyebrow">Koleksi</span><h2>Pencapaian</h2><p>Buka semua lencana dengan belajar, berlatih, dan merefleksikan hasilmu.</p></div>
+      <div id="achgrid" class="achgrid"></div>
+      <p class="foot"><span>Progres tersimpan di perangkat ini.</span><button class="linkbtn" id="reset">Mulai ulang progres</button></p>
+    </div>
+  </section>
+
+  <!-- TUJUAN -->
+  <section id="v-tujuan" class="view" hidden>
+    <div class="wrap section">
+      <div class="ph"><span class="eyebrow">Misi 1</span><h2>Tujuan Pembelajaran</h2><p>Setelah mempelajari materi matriks, kamu diharapkan mampu mencapai tujuh hal berikut.</p></div>
+      <div class="two">
+        <div class="goals" id="goals"></div>
+        <div class="card" style="display:flex;flex-direction:column;gap:14px;align-items:center">
+          <h3 style="align-self:flex-start">Jalur petualanganmu</h3>
+          <div class="map" id="map" aria-hidden="true"></div>
+          <p class="cap">Setiap petak bernomor mewakili satu tujuan di samping. Bendera emas menandai gelar Master Matriks.</p>
+        </div>
+      </div>
+      <div class="startrow"><button class="btn" id="start-learn" style="font-size:1.1rem;padding:14px 30px">Mulai Belajar <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+    </div>
+  </section>
+
+  <!-- MATERI -->
+  <section id="v-materi" class="view" hidden>
+    <div class="wrap section">
+      <div class="ph"><span class="eyebrow">Misi 2</span><h2>Materi Pembelajaran</h2><p>Pelajari sembilan topik secara bertahap. Tekan "Aku sudah paham" di setiap topik untuk mendapat 10 poin.</p></div>
+      <div class="progress"><span id="mp-text">0 dari 9 topik</span><div class="pbar"><i id="mp-bar"></i></div></div>
+      <div class="topics" id="chips" role="tablist" aria-label="Daftar topik"></div>
+      <article class="card"><div class="tb" id="topic-body"></div>
+        <div class="ctrls">
+          <button class="btn ghost" id="t-prev"><svg class="ic"><use href="#i-back"/></svg> Sebelumnya</button>
+          <div class="mid"><button class="btn" id="t-ok">Aku sudah paham (+10 poin)</button></div>
+          <button class="btn ghost" id="t-next">Berikutnya <svg class="ic"><use href="#i-arrow"/></svg></button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- LATIHAN -->
+  <section id="v-latihan" class="view" hidden>
+    <div class="wrap section">
+      <div class="ph"><span class="eyebrow">Misi 3</span><h2>Latihan Soal (Quiz Game)</h2><p>Jawab 10 soal pilihan ganda. Setiap jawaban benar bernilai 10 poin.</p></div>
+      <div id="quiz" class="qwrap"></div>
+    </div>
+  </section>
+
+  <!-- REFLEKSI -->
+  <section id="v-refleksi" class="view" hidden>
+    <div class="wrap section">
+      <div class="ph"><span class="eyebrow">Misi 4</span><h2>Refleksi Pembelajaran</h2><p>Tuliskan jawabanmu dengan jujur. Tidak ada jawaban yang salah di sini.</p></div>
+      <div id="rform" class="rform card">
+        <div class="q"><label for="r1">1. Apa hal baru yang kamu pelajari tentang matriks?</label><textarea id="r1" rows="3" placeholder="Tulis jawabanmu di sini..."></textarea></div>
+        <div class="q"><label for="r2">2. Materi apa yang paling mudah kamu pahami?</label>
+          <div class="picks" data-for="r2" aria-label="Pilih topik untuk ditambahkan"></div>
+          <textarea id="r2" rows="2" placeholder="Ketuk topik di atas atau tulis sendiri..."></textarea></div>
+        <div class="q"><label for="r3">3. Materi apa yang masih sulit kamu pahami?</label>
+          <div class="picks" data-for="r3" aria-label="Pilih topik untuk ditambahkan"></div>
+          <textarea id="r3" rows="2" placeholder="Ketuk topik di atas atau tulis sendiri..."></textarea></div>
+        <fieldset class="q"><legend>4. Apakah game ini membantu kamu memahami materi matriks?</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="r4c" value="Sangat membantu"><span>Sangat membantu</span></label>
+            <label class="choice"><input type="radio" name="r4c" value="Cukup membantu"><span>Cukup membantu</span></label>
+            <label class="choice"><input type="radio" name="r4c" value="Kurang membantu"><span>Kurang membantu</span></label>
+            <label class="choice"><input type="radio" name="r4c" value="Belum membantu"><span>Belum membantu</span></label>
+          </div>
+          <label class="sr" for="r4">Alasan jawaban nomor 4</label>
+          <textarea id="r4" rows="2" placeholder="Ceritakan alasanmu..."></textarea></fieldset>
+        <fieldset class="q"><legend>5. Bagaimana perasaanmu setelah menyelesaikan pembelajaran?</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="r5c" value="Senang"><span>Senang</span></label>
+            <label class="choice"><input type="radio" name="r5c" value="Bangga"><span>Bangga</span></label>
+            <label class="choice"><input type="radio" name="r5c" value="Lega"><span>Lega</span></label>
+            <label class="choice"><input type="radio" name="r5c" value="Semangat"><span>Semangat</span></label>
+            <label class="choice"><input type="radio" name="r5c" value="Penasaran"><span>Penasaran</span></label>
+            <label class="choice"><input type="radio" name="r5c" value="Masih bingung"><span>Masih bingung</span></label>
+          </div>
+          <label class="sr" for="r5">Penjelasan perasaan</label>
+          <textarea id="r5" rows="2" placeholder="Ceritakan perasaanmu..."></textarea></fieldset>
+        <div id="rerr" class="err" role="alert" hidden></div>
+        <div><button class="btn" id="send">Kirim Refleksi <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+      </div>
+      <div id="thanks" class="thanks card" hidden></div>
+    </div>
+  </section>
+</main>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+/* ---------- Penyimpanan ---------- */
+var KEY='misi-matriks-v1';
+var defaults={tujuan:false,topics:{},best:null,bestStars:0,maxStreak:0,refl:null,ach:{},ans:{}};
+var S=Object.assign({},defaults);
+try{var raw=localStorage.getItem(KEY);if(raw){S=Object.assign({},defaults,JSON.parse(raw));}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- Pembantu tampilan matriks ---------- */
+function mi(v){return String(v).replace(/^-/,'−');}
+function mx(rows,o){
+  o=o||{};var c=rows[0].length,t=o.tag||'span';
+  var cells=rows.map(function(r,i){return r.map(function(v,j){return '<'+t+(o.attr?o.attr(i,j,v):'')+'>'+mi(v)+'</'+t+'>';}).join('');}).join('');
+  return '<span class="mx'+(o.cls?' '+o.cls:'')+'"'+(o.id?' id="'+o.id+'"':'')+' style="--c:'+c+'">'+cells+'</span>';
+}
+function frac(n,d){return '<span class="frac"><span>'+mi(n)+'</span><span>'+mi(d)+'</span></span>';}
+function eq(){return '<div class="eq">'+Array.prototype.join.call(arguments,' ')+'</div>';}
+
+/* ---------- Materi ---------- */
+var MA=[[2,1],[0,3]],MB=[[4,1],[2,5]];
+function mulLine(i,j){
+  var vals=MA[i].map(function(v,k){return v*MB[k][j];});
+  var terms=MA[i].map(function(v,k){return '('+v+' × '+MB[k][j]+')';}).join(' + ');
+  var sum=vals.reduce(function(a,b){return a+b;},0);
+  return 'c<sub>'+(i+1)+(j+1)+'</sub> = '+terms+' = '+vals.join(' + ')+' = <b>'+sum+'</b>';
+}
+var TOPICS=[
+{id:'a',short:'A · Pengertian',html:function(){return ''+
+'<h3>A. Pengertian Matriks</h3>'+
+'<p><b>Matriks</b> adalah susunan bilangan yang diatur dalam <b>baris</b> (mendatar) dan <b>kolom</b> (tegak) sehingga berbentuk persegi panjang, lalu ditulis di dalam tanda kurung. Setiap bilangan di dalam matriks disebut <b>elemen</b>.</p>'+
+'<div class="formula">'+eq('A =',mx([[3,5,2],[4,1,6]]))+'<p class="cap">Matriks A punya 2 baris dan 3 kolom. Elemennya adalah 3, 5, 2, 4, 1, dan 6.</p></div>'+
+'<p>Matriks diberi nama dengan huruf kapital, misalnya A, B, atau C.</p>'+
+'<div class="example"><div class="tag">Contoh di kehidupan sehari-hari</div>'+
+'<p>Di kantin sekolah, Ani membeli 3 roti dan 2 teh. Budi membeli 1 roti dan 4 teh. Data ini bisa ditulis sebagai matriks.</p>'+
+eq(mx([[3,2],[1,4]]))+
+'<p>Baris pertama untuk Ani, baris kedua untuk Budi. Kolom pertama untuk roti, kolom kedua untuk teh.</p></div>';}},
+
+{id:'b',short:'B · Ordo',html:function(){return ''+
+'<h3>B. Ordo Matriks</h3>'+
+'<ul><li><b>Baris</b> adalah susunan elemen yang mendatar, dibaca dari kiri ke kanan.</li>'+
+'<li><b>Kolom</b> adalah susunan elemen yang tegak, dibaca dari atas ke bawah.</li>'+
+'<li><b>Ordo</b> adalah ukuran matriks, yaitu banyak baris dikali banyak kolom.</li></ul>'+
+'<div class="formula"><b>Ordo = m × n</b><p class="cap">m = banyak baris, n = banyak kolom. Ingat urutannya: baris dulu, baru kolom.</p></div>'+
+'<div class="pair">'+
+'<div class="example"><div class="tag">Contoh ordo 2 × 2</div>'+eq('A =',mx([[2,3],[1,4]]))+'<p>2 baris dan 2 kolom, jadi ordonya <b>2 × 2</b>.</p></div>'+
+'<div class="example"><div class="tag">Contoh ordo 2 × 3</div>'+eq('B =',mx([[1,0,5],[3,2,7]]))+'<p>2 baris dan 3 kolom, jadi ordonya <b>2 × 3</b>.</p></div></div>'+
+'<div class="example"><div class="tag">Coba sendiri: elemen a<sub>ij</sub></div>'+
+'<p>Elemen ditulis a<sub>ij</sub>. Huruf i adalah nomor baris dan j adalah nomor kolom. Ketuk salah satu elemen di bawah.</p>'+
+eq('C =',mx([[4,9,2],[6,1,8]],{tag:'button',attr:function(i,j,v){return ' type="button" class="cellbtn" data-tap="1" data-i="'+(i+1)+'" data-j="'+(j+1)+'" data-v="'+v+'"';}}))+
+'<div class="out" id="tapout" aria-live="polite">Ketuk sebuah elemen untuk melihat letaknya.</div></div>';}},
+
+{id:'c',short:'C · Jenis',html:function(){return ''+
+'<h3>C. Jenis-Jenis Matriks</h3>'+
+'<div class="types">'+
+'<div class="type"><h4>Matriks baris</h4><div class="eq">'+mx([[4,-2,7]])+'</div><p>Hanya punya satu baris. Ordo 1 × 3.</p></div>'+
+'<div class="type"><h4>Matriks kolom</h4><div class="eq">'+mx([[3],[5],[-1]])+'</div><p>Hanya punya satu kolom. Ordo 3 × 1.</p></div>'+
+'<div class="type"><h4>Matriks persegi</h4><div class="eq">'+mx([[1,2],[3,4]])+'</div><p>Banyak baris sama dengan banyak kolom. Ordo 2 × 2. Elemen 1 dan 4 berada di diagonal utama.</p></div>'+
+'<div class="type"><h4>Matriks nol</h4><div class="eq">'+mx([[0,0],[0,0]])+'</div><p>Semua elemennya nol. Biasa ditulis O.</p></div>'+
+'<div class="type"><h4>Matriks identitas</h4><div class="eq">'+mx([[1,0],[0,1]])+'</div><p>Matriks persegi dengan diagonal utama 1 dan elemen lain 0. Ditulis I. Sifatnya: A × I = A.</p></div>'+
+'<div class="type"><h4>Matriks diagonal</h4><div class="eq">'+mx([[3,0,0],[0,-2,0],[0,0,5]])+'</div><p>Matriks persegi yang elemen di luar diagonal utamanya nol. Matriks identitas adalah matriks diagonal khusus.</p></div>'+
+'</div>';}},
+
+{id:'d1',short:'D1 · Penjumlahan',html:function(){return ''+
+'<h3>D1. Penjumlahan Matriks</h3>'+
+'<p>Dua matriks bisa dijumlahkan jika <b>ordonya sama</b>. Jumlahkan elemen-elemen yang letaknya sama (seletak).</p>'+
+'<div class="formula">'+eq(mx([['a','b'],['c','d']]),'+',mx([['e','f'],['g','h']]),'=',mx([['a+e','b+f'],['c+g','d+h']]))+'</div>'+
+'<div class="example"><div class="tag">Contoh soal</div>'+
+'<p>Diketahui A dan B berikut. Tentukan A + B.</p>'+eq('A =',mx([[2,3],[1,4]]),'&nbsp; B =',mx([[5,1],[0,2]]))+
+'<div class="tag">Pembahasan</div><ol class="steps">'+
+'<li><div><p>Cek ordo. A dan B sama-sama berordo 2 × 2, jadi bisa dijumlahkan.</p></div></li>'+
+'<li><div><p>Jumlahkan elemen yang seletak.</p>'+eq('A + B =',mx([['2+5','3+1'],['1+0','4+2']]))+'</div></li>'+
+'<li><div><p>Hitung hasilnya.</p>'+eq('A + B =',mx([[7,4],[1,6]]))+'</div></li></ol></div>'+
+'<div class="note"><b>Sifat penting</b><p>A + B = B + A. Urutan penjumlahan boleh ditukar.</p></div>';}},
+
+{id:'d2',short:'D2 · Pengurangan',html:function(){return ''+
+'<h3>D2. Pengurangan Matriks</h3>'+
+'<p>Syaratnya sama dengan penjumlahan: <b>ordo harus sama</b>. Kurangkan elemen-elemen yang seletak.</p>'+
+'<div class="formula">'+eq(mx([['a','b'],['c','d']]),'−',mx([['e','f'],['g','h']]),'=',mx([['a−e','b−f'],['c−g','d−h']]))+'</div>'+
+'<div class="example"><div class="tag">Contoh soal</div>'+
+'<p>Tentukan A − B.</p>'+eq('A =',mx([[8,5],[6,9]]),'&nbsp; B =',mx([[3,2],[4,1]]))+
+'<div class="tag">Pembahasan</div><ol class="steps">'+
+'<li><div><p>Cek ordo. Keduanya 2 × 2, jadi bisa dikurangkan.</p></div></li>'+
+'<li><div><p>Kurangkan elemen seletak.</p>'+eq('A − B =',mx([['8−3','5−2'],['6−4','9−1']]))+'</div></li>'+
+'<li><div><p>Hitung hasilnya.</p>'+eq('A − B =',mx([[5,3],[2,8]]))+'</div></li></ol></div>'+
+'<div class="note"><b>Hati-hati</b><p>A − B tidak sama dengan B − A. Perhatikan juga hasil negatif, misalnya 3 − 7 = −4.</p></div>';}},
+
+{id:'d3',short:'D3 · Perkalian',html:function(){return ''+
+'<h3>D3. Perkalian Matriks</h3>'+
+'<p>Matriks A × B hanya bisa dihitung jika <b>banyak kolom A sama dengan banyak baris B</b>. Hasilnya berordo (baris A) × (kolom B).</p>'+
+'<div class="formula"><b>(m × n) · (n × p) = (m × p)</b><p class="cap">Contoh: (2 × 3) · (3 × 2) menghasilkan 2 × 2. Tetapi (2 × 3) · (2 × 3) tidak bisa dikalikan karena 3 ≠ 2.</p></div>'+
+'<p>Cara menghitung: kalikan setiap elemen pada <b>baris</b> matriks pertama dengan elemen pada <b>kolom</b> matriks kedua, lalu jumlahkan hasilnya.</p>'+
+'<div class="formula">'+eq(mx([['a','b'],['c','d']]),'×',mx([['e','f'],['g','h']]),'=',mx([['ae+bg','af+bh'],['ce+dg','cf+dh']]))+'</div>'+
+'<div class="example"><div class="tag">Contoh soal</div>'+
+'<p>Tentukan A × B.</p>'+eq('A =',mx(MA),'&nbsp; B =',mx(MB))+
+'<div class="tag">Pembahasan</div><ol class="steps">'+
+'<li><div><p>Cek syarat. A berordo 2 × 2 dan B berordo 2 × 2. Kolom A (2) sama dengan baris B (2), jadi bisa dikalikan. Hasilnya berordo 2 × 2.</p></div></li>'+
+'<li><div><p>Hitung tiap elemen hasil (baris dari A, kolom dari B).</p>'+
+'<div class="out">'+mulLine(0,0)+'<br>'+mulLine(0,1)+'<br>'+mulLine(1,0)+'<br>'+mulLine(1,1)+'</div></div></li>'+
+'<li><div><p>Susun hasilnya.</p>'+eq('A × B =',mx([[10,7],[6,15]]))+'</div></li></ol>'+
+'<div class="tag">Lihat sorotannya</div>'+
+'<p>Ketuk elemen hasil yang ingin kamu lihat. Baris A dan kolom B yang dipakai akan menyala.</p>'+
+'<div class="eq">'+mx(MA,{id:'mulA',cls:'',attr:function(i,j){return ' data-r="'+i+'" data-c="'+j+'"';}})+' × '+mx(MB,{id:'mulB',attr:function(i,j){return ' data-r="'+i+'" data-c="'+j+'"';}})+' = '+mx([['?','?'],['?','?']],{id:'mulC',attr:function(i,j){return ' data-r="'+i+'" data-c="'+j+'"';}})+'</div>'+
+'<div class="picks"><button class="cellbtn" data-mul="0,0">c₁₁</button><button class="cellbtn" data-mul="0,1">c₁₂</button><button class="cellbtn" data-mul="1,0">c₂₁</button><button class="cellbtn" data-mul="1,1">c₂₂</button></div>'+
+'<div class="out" id="mulout" aria-live="polite">Pilih salah satu elemen hasil.</div></div>'+
+'<div class="note"><b>Hati-hati</b><p>Pada umumnya A × B tidak sama dengan B × A. Urutan perkalian matriks tidak boleh ditukar.</p></div>';}},
+
+{id:'d4',short:'D4 · Transpose',html:function(){return ''+
+'<h3>D4. Transpose Matriks</h3>'+
+'<p><b>Transpose</b> matriks A ditulis A<sup>T</sup>. Caranya, ubah setiap <b>baris</b> A menjadi <b>kolom</b> A<sup>T</sup>. Jika A berordo m × n, maka A<sup>T</sup> berordo n × m.</p>'+
+'<div class="example"><div class="tag">Contoh soal</div>'+
+'<p>Tentukan transpose dari matriks A berikut.</p>'+eq('A =',mx([[1,4,6],[2,0,9]]))+
+'<div class="tag">Pembahasan</div><ol class="steps">'+
+'<li><div><p>A berordo 2 × 3, jadi A<sup>T</sup> berordo 3 × 2.</p></div></li>'+
+'<li><div><p>Baris 1 A (1, 4, 6) menjadi kolom 1. Baris 2 A (2, 0, 9) menjadi kolom 2.</p></div></li>'+
+'<li><div>'+eq('A<sup>T</sup> =',mx([[1,2],[4,0],[6,9]]))+'</div></li></ol></div>'+
+'<div class="note"><b>Sifat transpose</b><ul><li>(A<sup>T</sup>)<sup>T</sup> = A</li><li>(A + B)<sup>T</sup> = A<sup>T</sup> + B<sup>T</sup></li><li>(A × B)<sup>T</sup> = B<sup>T</sup> × A<sup>T</sup></li></ul></div>';}},
+
+{id:'d5',short:'D5 · Determinan',html:function(){return ''+
+'<h3>D5. Determinan Matriks 2 × 2</h3>'+
+'<p><b>Determinan</b> adalah sebuah bilangan yang dihitung dari matriks persegi. Ditulis det(A) atau |A|.</p>'+
+'<div class="formula">'+eq('A =',mx([['a','b'],['c','d']]),'&nbsp; maka &nbsp; det(A) = ad − bc')+'<p class="cap">Kalikan diagonal utama (a dan d), lalu kurangi dengan perkalian diagonal samping (b dan c).</p></div>'+
+'<div class="pair">'+
+'<div class="example"><div class="tag">Contoh 1</div>'+eq('A =',mx([[4,3],[2,5]]))+'<p>det(A) = (4 × 5) − (3 × 2) = 20 − 6 = <b>14</b></p></div>'+
+'<div class="example"><div class="tag">Contoh 2</div>'+eq('B =',mx([[2,6],[1,3]]))+'<p>det(B) = (2 × 3) − (6 × 1) = 6 − 6 = <b>0</b></p></div></div>'+
+'<div class="note"><b>Matriks singular</b><p>Jika determinan sama dengan 0, matriks disebut singular dan tidak punya invers.</p></div>';}},
+
+{id:'d6',short:'D6 · Invers',html:function(){return ''+
+'<h3>D6. Invers Matriks 2 × 2</h3>'+
+'<p><b>Invers</b> matriks A ditulis A<sup>−1</sup>. Invers hanya ada jika det(A) ≠ 0, dan memenuhi A × A<sup>−1</sup> = I.</p>'+
+'<div class="formula">'+eq('A =',mx([['a','b'],['c','d']]),'&nbsp; maka')+eq('A<sup>−1</sup> =',frac(1,'ad − bc'),mx([['d','−b'],['−c','a']]))+'<p class="cap">Cara ingat: tukar posisi a dan d, ubah tanda b dan c, lalu bagi dengan determinan.</p></div>'+
+'<div class="example"><div class="tag">Contoh soal</div>'+
+'<p>Tentukan invers dari matriks A berikut.</p>'+eq('A =',mx([[4,3],[2,2]]))+
+'<div class="tag">Pembahasan</div><ol class="steps">'+
+'<li><div><p>Hitung determinan: det(A) = (4 × 2) − (3 × 2) = 8 − 6 = 2. Karena tidak sama dengan 0, invers ada.</p></div></li>'+
+'<li><div><p>Tukar a dan d, ubah tanda b dan c.</p>'+eq('A<sup>−1</sup> =',frac(1,2),mx([[2,-3],[-2,4]]))+'</div></li>'+
+'<li><div><p>Bagi setiap elemen dengan 2.</p>'+eq('A<sup>−1</sup> =',mx([[1,'−3/2'],[-1,2]]))+'</div></li></ol></div>'+
+'<div class="example"><div class="tag">Laboratorium invers: ubah angkanya</div>'+
+'<p>Isi nilai a, b, c, dan d. Hasil determinan dan invers langsung dihitung.</p>'+
+'<div class="labgrid">'+
+'<label>a<input class="labin" id="lab-a" type="number" step="any" inputmode="decimal" value="4"></label>'+
+'<label>b<input class="labin" id="lab-b" type="number" step="any" inputmode="decimal" value="3"></label>'+
+'<label>c<input class="labin" id="lab-c" type="number" step="any" inputmode="decimal" value="2"></label>'+
+'<label>d<input class="labin" id="lab-d" type="number" step="any" inputmode="decimal" value="2"></label></div>'+
+'<div class="out" id="lab-out" aria-live="polite" style="font-family:var(--body)"></div></div>';}}
+];
+
+/* ---------- Kuis ---------- */
+function M(r){return mx(r);}
+var QUIZ=[
+{t:'a',q:'Pernyataan yang paling tepat tentang pengertian matriks adalah ...',o:[
+ 'Susunan bilangan berbentuk lingkaran yang ditulis dalam kurung',
+ 'Susunan bilangan dalam baris dan kolom berbentuk persegi panjang',
+ 'Kumpulan bilangan yang diurutkan dari kecil ke besar',
+ 'Hasil perkalian dua bilangan yang disusun dalam tabel'],a:1,
+ w:'Matriks adalah susunan bilangan yang diatur dalam baris dan kolom berbentuk persegi panjang, dan ditulis di dalam tanda kurung.'},
+{t:'b',q:'Matriks A = '+M([[2,5,1],[0,3,7]])+' berordo ...',o:['2 × 3','3 × 2','2 × 2','1 × 6'],a:0,
+ w:'Matriks A punya 2 baris dan 3 kolom. Ordo ditulis baris × kolom, jadi ordonya 2 × 3.'},
+{t:'b',q:'Pada matriks A = '+M([[2,5,1],[0,3,7]])+', elemen a<sub>23</sub> adalah ...',o:['1','3','5','7'],a:3,
+ w:'a<sub>23</sub> berarti elemen di baris ke-2 dan kolom ke-3. Pada baris kedua (0, 3, 7), kolom ketiga adalah 7.'},
+{t:'c',q:'Matriks '+M([[1,0],[0,1]])+' disebut matriks ...',o:['Matriks nol','Matriks kolom','Matriks identitas','Matriks baris'],a:2,
+ w:'Matriks persegi yang diagonal utamanya bernilai 1 dan elemen lainnya 0 disebut matriks identitas.'},
+{t:'d1',q:'Jika A = '+M([[1,2],[3,4]])+' dan B = '+M([[5,0],[2,1]])+', maka A + B = ...',
+ o:[M([[5,0],[6,4]]),M([[6,2],[5,5]]),M([[6,2],[5,4]]),M([[-4,2],[1,3]])],a:1,
+ w:'Jumlahkan elemen seletak: 1+5=6, 2+0=2, 3+2=5, 4+1=5. Hasilnya '+M([[6,2],[5,5]])+'.'},
+{t:'d2',q:'Jika A = '+M([[7,5],[4,9]])+' dan B = '+M([[2,3],[1,6]])+', maka A − B = ...',
+ o:[M([[5,2],[3,3]]),M([[9,8],[5,15]]),M([[-5,-2],[-3,-3]]),M([[5,2],[5,3]])],a:0,
+ w:'Kurangkan elemen seletak: 7−2=5, 5−3=2, 4−1=3, 9−6=3. Hasilnya '+M([[5,2],[3,3]])+'.'},
+{t:'d3',q:'Jika A = '+M([[1,2],[3,4]])+' dan B = '+M([[2,0],[1,3]])+', maka A × B = ...',
+ o:[M([[2,0],[3,12]]),M([[3,2],[4,7]]),M([[4,10],[6,12]]),M([[4,6],[10,12]])],a:3,
+ w:'Baris × kolom: (1×2)+(2×1)=4, (1×0)+(2×3)=6, (3×2)+(4×1)=10, (3×0)+(4×3)=12. Hasilnya '+M([[4,6],[10,12]])+'.'},
+{t:'d4',q:'Transpose dari A = '+M([[3,1,4],[2,5,6]])+' adalah ...',
+ o:[M([[3,1,4],[2,5,6]]),M([[2,5,6],[3,1,4]]),M([[3,2],[1,5],[4,6]]),M([[4,6],[1,5],[3,2]])],a:2,
+ w:'Baris pertama A (3, 1, 4) menjadi kolom pertama, baris kedua (2, 5, 6) menjadi kolom kedua. Hasilnya '+M([[3,2],[1,5],[4,6]])+' berordo 3 × 2.'},
+{t:'d5',q:'Determinan matriks A = '+M([[3,2],[4,5]])+' adalah ...',o:['23','7','−7','12'],a:1,
+ w:'det(A) = ad − bc = (3 × 5) − (2 × 4) = 15 − 8 = 7.'},
+{t:'d6',q:'Invers dari matriks A = '+M([[2,1],[5,3]])+' adalah ...',
+ o:[M([[3,-1],[-5,2]]),M([[3,1],[5,2]]),M([[2,-1],[-5,3]]),M([[-3,1],[5,-2]])],a:0,
+ w:'det(A) = (2 × 3) − (1 × 5) = 1. Tukar a dan d, ubah tanda b dan c, lalu bagi dengan 1. Hasilnya '+M([[3,-1],[-5,2]])+'.'}
+];
+var Q={phase:'intro',i:0,score:0,correct:0,streak:0,maxStreak:0,res:[],wrong:[],answered:false};
+
+/* ---------- Level, poin, bintang ---------- */
+var LV=[{min:0,name:'Penjelajah Angka'},{min:40,name:'Pemecah Kode'},{min:120,name:'Navigator Matriks'},{min:200,name:'Master Matriks'}];
+function topicCount(){return Object.keys(S.topics).length;}
+function total(){return (S.tujuan?10:0)+topicCount()*10+Math.max(S.best||0,Q.score)+(S.refl?20:0);}
+function starsFor(sc){return sc>=100?3:sc>=80?2:sc>=50?1:0;}
+function starCount(){var s=0;if(S.tujuan)s++;if(topicCount()>=TOPICS.length)s++;s+=S.bestStars||0;if(S.refl)s++;return s;}
+function level(t){var l=0;LV.forEach(function(x,k){if(t>=x.min)l=k;});return l;}
+function starsHtml(n,max){var h='';for(var i=0;i<max;i++)h+='<svg class="ic fill st'+(i<n?'':' off')+'"><use href="#i-star"/></svg>';return '<span class="stars" role="img" aria-label="'+n+' dari '+max+' bintang">'+h+'</span>';}
+
+var ACH=[
+{id:'mulai',n:'Penjelajah Pemula',d:'Tekan "Mulai Belajar" di misi pertama.',i:'target',ok:function(){return S.tujuan;}},
+{id:'baca3',n:'Pembaca Tekun',d:'Pahami 3 topik materi.',i:'book',ok:function(){return topicCount()>=3;}},
+{id:'bacaAll',n:'Penakluk Materi',d:'Pahami semua 9 topik materi.',i:'trophy',ok:function(){return topicCount()>=TOPICS.length;}},
+{id:'kuis',n:'Petarung Kuis',d:'Selesaikan kuis satu kali.',i:'bolt',ok:function(){return S.best!==null;}},
+{id:'streak3',n:'Tiga Beruntun',d:'Jawab 3 soal benar berturut-turut.',i:'check',ok:function(){return (S.maxStreak||0)>=3;}},
+{id:'sempurna',n:'Skor Sempurna',d:'Raih nilai 100 di kuis.',i:'star',ok:function(){return S.best===100;}},
+{id:'refleksi',n:'Pemikir Reflektif',d:'Kirim refleksi pembelajaran.',i:'pen',ok:function(){return !!S.refl;}},
+{id:'master',n:'Master Matriks',d:'Capai Level 4 dengan 200 poin.',i:'flag',ok:function(){return total()>=200;}}
+];
+function achCount(){return ACH.filter(function(a){return S.ach[a.id];}).length;}
+
+/* ---------- Toast ---------- */
+function toast(msg,icon){
+  var box=$('#toasts');var d=document.createElement('div');d.className='toast';
+  d.innerHTML='<svg class="ic"><use href="#i-'+(icon||'star')+'"/></svg><span>'+msg+'</span>';
+  box.appendChild(d);while(box.children.length>3)box.removeChild(box.firstChild);
+  setTimeout(function(){d.classList.add('out');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},350);},3000);
+}
+
+/* ---------- Komit state ---------- */
+var lastT=total(),lastShown={};
+function checkAch(){ACH.forEach(function(a){if(!S.ach[a.id]&&a.ok()){S.ach[a.id]=true;toast('Pencapaian baru: <b>'+a.n+'</b>','trophy');}});}
+function bumpEl(id,val){var el=$('#'+id);if(!el)return;if(lastShown[id]!==undefined&&lastShown[id]!==val){var p=el.parentNode;p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');}lastShown[id]=val;el.textContent=val;}
+function updateHUD(){
+  var t=total(),l=level(t);
+  bumpEl('h-pts',t);bumpEl('h-st',starCount());bumpEl('h-lv','Lv '+(l+1));bumpEl('h-ach',achCount());
+}
+function commit(){
+  var beforeL=level(lastT);checkAch();save();updateHUD();
+  var t=total(),l=level(t);
+  if(l>beforeL)toast('Naik level! <b>Level '+(l+1)+': '+LV[l].name+'</b>','trophy');
+  lastT=t;if(cur==='beranda')renderHome();
+}
+
+/* ---------- Beranda ---------- */
+function renderCard(){
+  var t=total(),l=level(t),next=LV[l+1];
+  $('#pc-lv').textContent='Lv '+(l+1);$('#pc-name').textContent=LV[l].name;
+  $('#pc-sub').textContent=next?(t+' / '+next.min+' poin menuju Level '+(l+2)):'Level tertinggi sudah kamu capai';
+  $('#pc-bar').style.width=(next?Math.min(100,(t-LV[l].min)/(next.min-LV[l].min)*100):100)+'%';
+  $('#pc-pts').textContent=t;$('#pc-st').textContent=starCount()+'/6';$('#pc-ach').textContent=achCount()+'/'+ACH.length;
+}
+function renderMissions(){
+  var n=topicCount(),best=S.best;
+  var M4=[
+   {nav:'tujuan',icon:'target',title:'Tujuan Pembelajaran',desc:'Kenali tujuh target yang akan kamu capai.',done:S.tujuan,st:S.tujuan?'Selesai':'Belum dibuka',got:S.tujuan?1:0,max:1},
+   {nav:'materi',icon:'book',title:'Materi Pembelajaran',desc:'Pelajari sembilan topik dari pengertian sampai invers matriks.',done:n>=TOPICS.length,st:n+' dari '+TOPICS.length+' topik',got:n>=TOPICS.length?1:0,max:1},
+   {nav:'latihan',icon:'bolt',title:'Latihan Soal',desc:'Kuis 10 soal pilihan ganda. Setiap jawaban benar bernilai 10 poin.',done:best!==null,st:best!==null?'Skor terbaik '+best:'Belum dicoba',got:S.bestStars||0,max:3},
+   {nav:'refleksi',icon:'pen',title:'Refleksi Pembelajaran',desc:'Ceritakan apa yang kamu pelajari dan rasakan.',done:!!S.refl,st:S.refl?'Terkirim':'Belum diisi',got:S.refl?1:0,max:1}
+  ];
+  $('#missions').innerHTML=M4.map(function(m,k){
+    return '<button class="mission" data-go="'+m.nav+'"><span class="tile"><svg class="ic"><use href="#i-'+m.icon+'"/></svg></span>'+
+    '<span class="mtext"><span class="mlabel">Misi '+(k+1)+'</span><b class="mtitle">'+m.title+'</b><span class="mdesc">'+m.desc+'</span></span>'+
+    '<span class="mfoot"><span class="stat'+(m.done?' done':'')+'">'+m.st+'</span>'+starsHtml(m.got,m.max)+'</span></button>';}).join('');
+}
+function renderAch(){
+  $('#achgrid').innerHTML=ACH.map(function(a){var on=!!S.ach[a.id];
+    return '<div class="badge'+(on?' on':'')+'"><span class="tile'+(on?'':' off')+'"><svg class="ic"><use href="#i-'+a.i+'"/></svg></span><div><b>'+a.n+'</b><span class="d">'+a.d+'</span><span class="s">'+(on?'Terbuka':'Terkunci')+'</span></div></div>';}).join('');
+}
+function renderHome(){renderCard();renderMissions();renderAch();}
+
+/* ---------- Tujuan ---------- */
+(function(){
+  var G=[['[ ]','Memahami pengertian dan konsep dasar matriks.'],['m×n','Mengidentifikasi ordo dan elemen matriks.'],['I','Memahami jenis-jenis matriks.'],['+ −','Melakukan operasi penjumlahan dan pengurangan matriks.'],['×','Melakukan perkalian matriks.'],['Aᵀ','Menentukan transpose matriks.'],['|A|','Menghitung determinan dan invers matriks sederhana.']];
+  $('#goals').innerHTML=G.map(function(g){return '<div class="goal"><span class="tile">'+g[0]+'</span><p>'+g[1]+'</p></div>';}).join('');
+  var path={15:1,16:2,11:3,12:4,7:5,8:6,3:7};var h='';
+  for(var i=0;i<20;i++){
+    if(path[i])h+='<div class="mp path" style="--k:'+(path[i]-1)+'">'+path[i]+'</div>';
+    else if(i===4)h+='<div class="mp flag"><svg class="ic"><use href="#i-flag"/></svg></div>';
+    else h+='<div class="mp">'+((i*7+3)%10)+'</div>';
+  }
+  $('#map').innerHTML=h;
+  var core=[2,-1,3,0,4,1,5,2,-2],ch='';
+  core.forEach(function(v,k){ch+='<div class="c" style="--d:'+(((k%3)+Math.floor(k/3))*0.3).toFixed(1)+'s">'+mi(v)+'</div>';});
+  $('#core').innerHTML=ch;
+})();
+
+/* ---------- Materi ---------- */
+var T=0;
+function renderChips(){
+  $('#chips').innerHTML=TOPICS.map(function(t,i){
+    return '<button class="chip2'+(i===T?' on':'')+(S.topics[t.id]?' done':'')+'" role="tab" aria-selected="'+(i===T)+'" data-t="'+i+'">'+(S.topics[t.id]?'<svg class="ic sm"><use href="#i-check"/></svg>':'')+t.short+'</button>';}).join('');
+  var on=$('#chips .on');if(on&&on.scrollIntoView){try{on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(e){}}
+}
+function renderTopic(animate){
+  var t=TOPICS[T],n=topicCount();
+  var body=$('#topic-body');body.innerHTML=t.html();
+  if(animate!==false){body.classList.remove('enter');void body.offsetWidth;body.classList.add('enter');}
+  $('#mp-text').textContent=n+' dari '+TOPICS.length+' topik';
+  $('#mp-bar').style.width=(n/TOPICS.length*100)+'%';
+  renderChips();
+  $('#t-prev').disabled=T===0;
+  var nx=$('#t-next');nx.innerHTML=T===TOPICS.length-1?'Ke Latihan Soal <svg class="ic"><use href="#i-arrow"/></svg>':'Berikutnya <svg class="ic"><use href="#i-arrow"/></svg>';
+  var ok=$('#t-ok'),done=!!S.topics[t.id];
+  ok.disabled=done;ok.innerHTML=done?'<svg class="ic"><use href="#i-check"/></svg> Sudah dipahami':'Aku sudah paham (+10 poin)';
+  if(t.id==='d6')labUpdate();
+}
+function labUpdate(){
+  var out=$('#lab-out');if(!out)return;
+  var v=['lab-a','lab-b','lab-c','lab-d'].map(function(id){return parseFloat($('#'+id).value);});
+  if(v.some(function(x){return isNaN(x);})){out.textContent='Isi keempat angka dulu.';return;}
+  var a=v[0],b=v[1],c=v[2],d=v[3],det=a*d-b*c;
+  var f=function(x){var r=Math.round(x*1000)/1000;return String(r===0?0:r);};
+  var h='<p>det(A) = ad − bc = ('+mi(f(a))+')('+mi(f(d))+') − ('+mi(f(b))+')('+mi(f(c))+') = <b>'+mi(f(det))+'</b></p>';
+  if(Math.abs(det)<1e-12){h+='<p class="bad-t">Determinannya 0, jadi matriks ini tidak punya invers.</p>';}
+  else{h+=eq('A<sup>−1</sup> =',frac(1,f(det)),mx([[f(d),f(-b)],[f(-c),f(a)]]),'=',mx([[f(d/det),f(-b/det)],[f(-c/det),f(a/det)]]));}
+  out.innerHTML=h;
+}
+$('#chips').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;T=+b.dataset.t;renderTopic();});
+$('#t-prev').addEventListener('click',function(){if(T>0){T--;renderTopic();window.scrollTo({top:0});}});
+$('#t-next').addEventListener('click',function(){if(T<TOPICS.length-1){T++;renderTopic();window.scrollTo({top:0});}else go('latihan');});
+$('#t-ok').addEventListener('click',function(){
+  var id=TOPICS[T].id;if(S.topics[id])return;S.topics[id]=true;toast('<b>+10 poin</b> untuk topik '+TOPICS[T].short,'coin');commit();renderTopic(false);
+  if(topicCount()===TOPICS.length)toast('Semua topik sudah kamu pahami. Saatnya latihan!','trophy');
+});
+$('#topic-body').addEventListener('click',function(e){
+  var tap=e.target.closest('[data-tap]');
+  if(tap){$$('[data-tap]').forEach(function(x){x.classList.remove('on');});tap.classList.add('on');
+    $('#tapout').innerHTML='Elemen a<sub>'+tap.dataset.i+tap.dataset.j+'</sub> = <b>'+tap.dataset.v+'</b>, terletak di baris ke-'+tap.dataset.i+' dan kolom ke-'+tap.dataset.j+'.';return;}
+  var mul=e.target.closest('[data-mul]');
+  if(mul){var p=mul.dataset.mul.split(',').map(Number),i=p[0],j=p[1];
+    $$('#mulA > *, #mulB > *, #mulC > *').forEach(function(x){x.classList.remove('hl');});
+    $$('#mulA [data-r="'+i+'"], #mulB [data-c="'+j+'"]').forEach(function(x){x.classList.add('hl');});
+    var cc=$('#mulC [data-r="'+i+'"][data-c="'+j+'"]');if(cc){cc.classList.add('hl');var vals=MA[i].map(function(v,k){return v*MB[k][j];});cc.textContent=vals.reduce(function(a,b){return a+b;},0);}
+    $('#mulout').innerHTML=mulLine(i,j);}
+});
+$('#topic-body').addEventListener('input',function(e){if(e.target.classList.contains('labin'))labUpdate();});
+
+/* ---------- Kuis ---------- */
+function letter(k){return 'ABCD'.charAt(k);}
+function segsHtml(){var h='';for(var k=0;k<QUIZ.length;k++){h+='<i class="'+(Q.res[k]||(k===Q.i&&Q.phase==='play'?'cur':''))+'"></i>';}return h;}
+function motivation(sc){
+  if(sc>=90)return 'Luar biasa! Kamu sudah menaklukkan dunia matriks. Pertahankan semangatmu dan bantu temanmu yang masih belajar.';
+  if(sc>=70)return 'Bagus sekali! Sedikit lagi kamu jadi Master Matriks. Ulangi bagian yang masih keliru, lalu coba lagi.';
+  if(sc>=50)return 'Kamu sudah di jalur yang benar. Baca ulang topik yang masih sulit, lalu mainkan kuisnya sekali lagi.';
+  return 'Jangan menyerah! Setiap percobaan membuatmu lebih paham. Baca materinya pelan-pelan, lalu coba lagi. Kamu pasti bisa.';
+}
+function renderQuiz(){
+  var box=$('#quiz');
+  if(Q.phase==='intro'){
+    box.innerHTML='<div class="card" style="display:flex;flex-direction:column;gap:18px"><h3>Siap menjalankan misi?</h3>'+
+    '<div class="facts"><div class="fact"><b>10</b><span>soal pilihan ganda</span></div><div class="fact"><b>4</b><span>pilihan jawaban, A sampai D</span></div><div class="fact"><b>10</b><span>poin untuk tiap jawaban benar</span></div></div>'+
+    '<p>Soal mencakup pengertian, ordo, jenis matriks, penjumlahan, pengurangan, perkalian, transpose, determinan, dan invers.</p>'+
+    (S.best!==null?'<p><b>Skor terbaikmu: '+S.best+'</b> '+starsHtml(S.bestStars||0,3)+'</p>':'')+
+    '<div><button class="btn" id="q-start">Mulai Kuis <svg class="ic"><use href="#i-arrow"/></svg></button></div></div>';
+    return;
+  }
+  if(Q.phase==='play'){
+    var it=QUIZ[Q.i];
+    box.innerHTML='<div><div class="qinfo"><span>Soal '+(Q.i+1)+' dari '+QUIZ.length+'</span><span>Skor <b id="qs">'+Q.score+'</b></span></div>'+
+    '<div class="segs" id="segs" role="progressbar" aria-label="Progres soal" aria-valuemin="0" aria-valuemax="'+QUIZ.length+'" aria-valuenow="'+Q.i+'">'+segsHtml()+'</div></div>'+
+    '<article class="card qq view enter"><p class="qtext">'+it.q+'</p><div class="opts">'+
+    it.o.map(function(o,k){return '<button class="opt" data-k="'+k+'"><span class="l">'+letter(k)+'</span><span class="t">'+o+'</span><span class="m"></span></button>';}).join('')+
+    '</div><div id="fb" aria-live="polite"></div><div class="qnav"><button class="btn" id="q-next" hidden></button></div></article>';
+    return;
+  }
+  var sc=Q.score,st=starsFor(sc),r=2*Math.PI*52;
+  var review='';
+  if(Q.wrong.length){
+    var seen={};review='<div><p><b>Topik yang perlu diulang</b></p><div class="picks" style="margin-top:8px">'+
+    Q.wrong.filter(function(id){if(seen[id])return false;seen[id]=1;return true;}).map(function(id){
+      var idx=TOPICS.findIndex(function(t){return t.id===id;});
+      return '<button class="cellbtn" data-go="materi" data-topic="'+idx+'">'+TOPICS[idx].short+'</button>';}).join('')+'</div></div>';
+  }
+  box.innerHTML='<div class="card center" style="display:flex;flex-direction:column;gap:18px">'+
+  '<h3>Misi selesai!</h3>'+
+  '<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--blue)"/><stop offset="1" style="stop-color:var(--violet)"/></linearGradient></defs><circle class="tr" cx="60" cy="60" r="52" fill="none" stroke-width="12"/><circle class="pg" id="pg" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round"/></svg><div class="num"><div>'+sc+'<small>nilai akhir</small></div></div></div>'+
+  '<div class="bigstars">'+starsHtml(st,3)+'</div>'+
+  '<div class="facts" style="width:100%"><div class="fact"><b>'+Q.correct+' dari '+QUIZ.length+'</b><span>jawaban benar</span></div><div class="fact"><b>'+sc+' poin</b><span>skor kuis ini</span></div><div class="fact"><b>'+Q.maxStreak+'</b><span>benar beruntun terbanyak</span></div></div>'+
+  '<p style="max-width:52ch">'+motivation(sc)+'</p>'+review+
+  '<div class="rowbtns"><button class="btn" id="q-again"><svg class="ic"><use href="#i-redo"/></svg> Ulangi Permainan</button><button class="btn ghost" data-go="refleksi">Lanjut ke Refleksi</button></div></div>';
+  setTimeout(function(){var pg=$('#pg');if(pg)pg.style.strokeDashoffset=(r*(1-sc/100)).toFixed(1);},60);
+}
+function startQuiz(){Q={phase:'play',i:0,score:0,correct:0,streak:0,maxStreak:0,res:[],wrong:[],answered:false};renderQuiz();window.scrollTo({top:0});}
+function answer(k){
+  if(Q.answered)return;Q.answered=true;
+  var it=QUIZ[Q.i],ok=k===it.a;Q.res[Q.i]=ok?'ok':'bad';
+  if(ok){Q.score+=10;Q.correct++;Q.streak++;Q.maxStreak=Math.max(Q.maxStreak,Q.streak);S.maxStreak=Math.max(S.maxStreak||0,Q.maxStreak);}
+  else{Q.streak=0;Q.wrong.push(it.t);}
+  $$('#quiz .opt').forEach(function(b,idx){
+    b.disabled=true;var m=$('.m',b);
+    if(idx===it.a){b.classList.add('right');m.textContent='Benar';}
+    else if(idx===k){b.classList.add('wrong');m.textContent='Pilihanmu';}
+  });
+  $('#segs').innerHTML=segsHtml();$('#qs').textContent=Q.score;
+  var fb=$('#fb');
+  fb.innerHTML=ok
+   ?'<div class="fb ok"><div class="fbh"><svg class="ic"><use href="#i-check"/></svg><span>Hebat! Jawaban kamu benar!</span><span class="pts">+10 poin</span></div><p><b>Pembahasan:</b> '+it.w+'</p></div>'
+   :'<div class="fb bad"><div class="fbh"><svg class="ic"><use href="#i-x"/></svg><span>Belum tepat, ayo coba lagi!</span></div><p>Jawaban yang benar adalah <b>'+letter(it.a)+'</b>.</p><p><b>Pembahasan:</b> '+it.w+'</p></div>';
+  var nx=$('#q-next');nx.hidden=false;nx.innerHTML=Q.i<QUIZ.length-1?'Soal Berikutnya <svg class="ic"><use href="#i-arrow"/></svg>':'Lihat Hasil <svg class="ic"><use href="#i-arrow"/></svg>';
+  try{fb.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}
+  commit();
+}
+function finishQuiz(){
+  Q.phase='done';
+  S.best=Math.max(S.best||0,Q.score);S.bestStars=Math.max(S.bestStars||0,starsFor(Q.score));
+  commit();renderQuiz();window.scrollTo({top:0});
+}
+$('#quiz').addEventListener('click',function(e){
+  var o=e.target.closest('.opt');if(o){answer(+o.dataset.k);return;}
+  if(e.target.closest('#q-start')||e.target.closest('#q-again')){startQuiz();return;}
+  if(e.target.closest('#q-next')){if(Q.i<QUIZ.length-1){Q.i++;Q.answered=false;renderQuiz();window.scrollTo({top:0});}else finishQuiz();}
+});
+
+/* ---------- Refleksi ---------- */
+var reflEdit=false;
+function collect(){
+  var a={};['r1','r2','r3','r4','r5'].forEach(function(id){a[id]=$('#'+id).value;});
+  ['r4c','r5c'].forEach(function(n){var c=$('input[name="'+n+'"]:checked');a[n]=c?c.value:'';});
+  return a;
+}
+function fillForm(){
+  var a=S.ans||{};['r1','r2','r3','r4','r5'].forEach(function(id){$('#'+id).value=a[id]||'';});
+  ['r4c','r5c'].forEach(function(n){$$('input[name="'+n+'"]').forEach(function(r){r.checked=(a[n]===r.value);});});
+}
+function summaryText(){
+  var a=S.ans||{},when=S.refl?new Date(S.refl.t).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'';
+  return 'Refleksi Misi Matriks\nDikirim: '+when+'\nSkor kuis terbaik: '+(S.best!==null?S.best+' dari 100':'belum mengerjakan kuis')+'\n\n'+
+  '1. Hal baru yang dipelajari: '+(a.r1||'-')+'\n2. Materi paling mudah: '+(a.r2||'-')+'\n3. Materi yang masih sulit: '+(a.r3||'-')+'\n'+
+  '4. Game membantu memahami materi: '+(a.r4c||'-')+(a.r4?' ('+a.r4+')':'')+'\n5. Perasaan setelah belajar: '+(a.r5c||'-')+(a.r5?' ('+a.r5+')':'');
+}
+function renderRefl(){
+  $('#rerr').hidden=true;
+  if(S.refl&&!reflEdit){
+    $('#rform').hidden=true;var th=$('#thanks');th.hidden=false;
+    th.innerHTML='<div class="okc"><svg class="ic"><use href="#i-check"/></svg></div>'+
+    '<p class="thanks-msg">Terima kasih telah menyelesaikan pembelajaran! Teruslah berlatih dan jangan menyerah!</p>'+
+    '<p class="cap">Jawabanmu tersimpan di perangkat ini. Salin ringkasan di bawah jika gurumu memintanya.</p>'+
+    '<label class="sr" for="sumText">Ringkasan refleksi</label><textarea id="sumText" class="sumbox" readonly></textarea>'+
+    '<div class="rowbtns" style="justify-content:flex-start"><button class="btn" id="copy"><svg class="ic"><use href="#i-copy"/></svg> Salin Jawaban</button><button class="btn ghost" id="edit-refl">Ubah Jawaban</button><button class="btn ghost" data-go="beranda">Kembali ke Beranda</button></div>';
+    $('#sumText').value=summaryText();
+  }else{
+    $('#thanks').hidden=true;$('#rform').hidden=false;fillForm();
+  }
+}
+(function(){
+  var picks=TOPICS.map(function(t){return t.short.replace(/^[A-D]\d? · /,'');});
+  $$('.picks[data-for]').forEach(function(p){p.innerHTML=picks.map(function(n){return '<button type="button" class="cellbtn" data-add="'+n+'">'+n+'</button>';}).join('');});
+})();
+$('#v-refleksi').addEventListener('click',function(e){
+  var add=e.target.closest('[data-add]');
+  if(add){var ta=$('#'+add.parentNode.dataset.for),v=ta.value.trim();if(v.toLowerCase().indexOf(add.dataset.add.toLowerCase())===-1){ta.value=v?(v.replace(/[,.]$/,'')+', '+add.dataset.add):add.dataset.add;ta.dispatchEvent(new Event('input',{bubbles:true}));}return;}
+  if(e.target.closest('#edit-refl')){reflEdit=true;renderRefl();return;}
+  if(e.target.closest('#copy')){
+    var ta2=$('#sumText'),txt=ta2.value;
+    var fallback=function(){ta2.focus();ta2.select();toast('Teks sudah dipilih. Salin dengan Ctrl+C atau tahan layar.','copy');};
+    try{navigator.clipboard.writeText(txt).then(function(){toast('Jawaban disalin','copy');},fallback);}catch(err){fallback();}
+    return;
+  }
+  if(e.target.closest('#send')){
+    var a=collect(),miss=null;
+    if(!a.r1.trim())miss='r1';else if(!a.r2.trim())miss='r2';else if(!a.r3.trim())miss='r3';
+    var msg='';
+    if(miss)msg='Isi dulu jawaban nomor '+miss.charAt(1)+'.';
+    else if(!a.r4c)msg='Pilih salah satu jawaban untuk nomor 4.';
+    else if(!a.r5c)msg='Pilih salah satu perasaan untuk nomor 5.';
+    var er=$('#rerr');
+    if(msg){er.textContent=msg;er.hidden=false;var tgt=miss?$('#'+miss):$('input[name="'+(a.r4c?'r5c':'r4c')+'"]');if(tgt)tgt.focus();return;}
+    er.hidden=true;S.ans=a;var first=!S.refl;S.refl={t:Date.now()};reflEdit=false;
+    if(first)toast('<b>+20 poin</b> untuk refleksimu','coin');
+    commit();renderRefl();window.scrollTo({top:0});
+  }
+});
+$('#v-refleksi').addEventListener('input',function(){if(!$('#rform').hidden){S.ans=collect();save();}});
+$('#v-refleksi').addEventListener('change',function(){if(!$('#rform').hidden){S.ans=collect();save();}});
+
+/* ---------- Navigasi ---------- */
+var VIEWS=['beranda','tujuan','materi','latihan','refleksi'],cur=null;
+function render(name){
+  if(VIEWS.indexOf(name)<0)name='beranda';
+  if(name===cur)return;cur=name;
+  VIEWS.forEach(function(v){var el=$('#v-'+v);el.hidden=v!==name;el.classList.remove('enter');});
+  var el=$('#v-'+name);void el.offsetWidth;el.classList.add('enter');
+  $$('.tab').forEach(function(t){if(t.dataset.tab===name)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
+  window.scrollTo(0,0);
+  if(name==='beranda')renderHome();
+  if(name==='materi')renderTopic(false);
+  if(name==='latihan')renderQuiz();
+  if(name==='refleksi'){reflEdit=false;renderRefl();}
+}
+function go(name){render(name);try{if(location.hash!=='#'+name)location.hash=name;}catch(e){}}
+window.addEventListener('hashchange',function(){render(location.hash.slice(1)||'beranda');});
+document.addEventListener('click',function(e){
+  var g=e.target.closest('[data-go]');
+  if(g){if(g.dataset.topic!==undefined){T=+g.dataset.topic;}go(g.dataset.go);}
+});
+$('#start-learn').addEventListener('click',function(){
+  if(!S.tujuan){S.tujuan=true;toast('<b>+10 poin</b> untuk misi pertama','coin');commit();}
+  go('materi');
+});
+function toAch(){go('beranda');setTimeout(function(){var a=$('#ach');if(a&&a.scrollIntoView)a.scrollIntoView({behavior:'smooth'});},120);}
+$('#to-ach').addEventListener('click',toAch);
+$('#h-achbtn').addEventListener('click',toAch);
+var resetTimer=null;
+$('#reset').addEventListener('click',function(){
+  var b=$('#reset');
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Yakin? Ketuk lagi untuk menghapus progres';clearTimeout(resetTimer);resetTimer=setTimeout(function(){delete b.dataset.sure;b.textContent='Mulai ulang progres';},4000);return;}
+  S=Object.assign({},defaults,{topics:{},ach:{},ans:{}});save();Q={phase:'intro',i:0,score:0,correct:0,streak:0,maxStreak:0,res:[],wrong:[],answered:false};
+  T=0;lastT=0;delete b.dataset.sure;b.textContent='Mulai ulang progres';updateHUD();renderHome();toast('Progres sudah direset','redo');
+});
+
+/* ---------- Mulai ---------- */
+T=0;for(var i=0;i<TOPICS.length;i++){if(!S.topics[TOPICS[i].id]){T=i;break;}}
+checkAch();save();updateHUD();
+render(location.hash.slice(1)||'beranda');
+})();
+</script>
+
+</body></html>
